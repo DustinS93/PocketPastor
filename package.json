@@ -1,0 +1,24 @@
+{
+  "name": "pocket-pastor",
+  "version": "1.0.0",
+  "description": "A spiritual guidance and support application",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "spiritual",
+    "guidance",
+    "pastor",
+    "support"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}

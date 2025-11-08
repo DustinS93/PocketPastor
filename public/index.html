@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Pastor - Spiritual Guidance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .response {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .response.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .response h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .verse {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 3px solid #764ba2;
+        }
+
+        .verse-text {
+            font-size: 1.05em;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .verse-reference {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .advice {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .advice h3 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .advice p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-style: italic;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pocket Pastor</h1>
+        <p class="subtitle">Share what's on your heart, receive God's guidance</p>
+
+        <form id="guidanceForm">
+            <div class="form-group">
+                <label for="situation">What are you going through?</label>
+                <textarea
+                    id="situation"
+                    name="situation"
+                    placeholder="Share your thoughts, struggles, or questions... (e.g., 'I'm feeling anxious about my future', 'I'm struggling with forgiveness', 'I need peace in my life')"
+                    required
+                ></textarea>
+            </div>
+            <button type="submit">Seek Guidance</button>
+        </form>
+
+        <div class="loading" id="loading">Seeking guidance from Scripture...</div>
+
+        <div class="response" id="response">
+            <h2>Guidance for You</h2>
+            <div id="verses"></div>
+            <div class="advice">
+                <h3>Pastoral Advice</h3>
+                <p id="adviceText"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('guidanceForm');
+        const loading = document.getElementById('loading');
+        const response = document.getElementById('response');
+        const versesContainer = document.getElementById('verses');
+        const adviceText = document.getElementById('adviceText');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const situation = document.getElementById('situation').value;
+            const submitButton = form.querySelector('button');
+
+            // Show loading state
+            submitButton.disabled = true;
+            loading.classList.add('show');
+            response.classList.remove('show');
+
+            try {
+                const res = await fetch('/api/guidance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ situation }),
+                });
+
+                const data = await res.json();
+
+                // Display verses
+                versesContainer.innerHTML = '';
+                data.verses.forEach(verse => {
+                    const verseDiv = document.createElement('div');
+                    verseDiv.className = 'verse';
+                    verseDiv.innerHTML = `
+                        <div class="verse-text">"${verse.text}"</div>
+                        <div class="verse-reference">— ${verse.reference}</div>
+                    `;
+                    versesContainer.appendChild(verseDiv);
+                });
+
+                // Display advice
+                adviceText.textContent = data.advice;
+
+                // Show response
+                loading.classList.remove('show');
+                response.classList.add('show');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
